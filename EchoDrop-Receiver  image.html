@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e13"><meta name="description" content="Make playable sound from text and files, or recover a message from audio. Work locally on your device.">
+<title>EchoDrop Receiver · Offline</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--surface:#151a23;--edge:#2a313d;--muted:#a9b3c3;--ink:#f2f5fc;--mint:#91f1ce;--purple:#b3a2ff;--field:#0e121a;--soft:#1e2531;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 75% 27%,#22233e60,transparent 50%),radial-gradient(ellipse at 10% 58%,#16303142,transparent 40%),var(--bg);min-height:100vh;font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(32px,3.9vw,54px);font-weight:620;letter-spacing:-.051em;line-height:1.11}h2{font-size:1.22rem;font-weight:600;letter-spacing:-.025em}h3{font-size:1rem}p{color:var(--muted)}button,.button,input,textarea{font:inherit;color:inherit}button,.button{display:inline-flex;justify-content:center;align-items:center;gap:9px;white-space:nowrap;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-decoration:none;font-weight:550;line-height:1.25;padding:11px 15px;transition:.16s ease}button:hover,.button:hover{background:#ffffff0c}button:active,.button:active{transform:scale(.985)}button:disabled{opacity:.4;pointer-events:none}button:focus-visible,.button:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+[hidden]{display:none!important}svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none;vertical-align:middle}
+.wrap{max-width:1176px;width:92%;margin:auto}header{border-bottom:1px solid #ffffff12;background:#0c1016b8}header .wrap,.row,.brand,.nav,.tools,.examples,.line{display:flex;align-items:center}.row{justify-content:space-between;gap:12px}header .wrap{height:86px;justify-content:space-between;gap:24px}.brand{font-size:1.48rem;gap:10px;letter-spacing:-.045em;font-weight:710;flex:1}.brand svg{width:36px;height:36px;stroke:var(--mint);stroke-width:2.5}.tools{flex:1;justify-content:flex-end;gap:5px}.tools button{font-size:14px;color:#c8d0dd;padding:10px 12px}.tools button:last-child{border-color:#3b4454}
+.nav,.switch{background:#0c1016;border:1px solid #2d3340;border-radius:14px;padding:4px;gap:4px}.nav button{min-width:125px;padding:10px 19px}.nav button,.switch button{color:var(--muted);font-size:15px}.nav button.on{background:var(--mint);color:#0d2a20}.nav button.on svg{stroke-width:2.1}
+main{padding:clamp(28px,5.5vh,60px) 0 30px}.lead{margin:0 0 30px}.lead p{font-size:17px;margin-top:12px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.075fr);gap:22px}.pane{min-width:0;border:1px solid var(--edge);border-radius:23px;padding:29px;display:flex;flex-direction:column;background:linear-gradient(130deg,#171d26,#131821);box-shadow:0 12px 36px #0001}.switch{display:grid;grid-template-columns:1fr 1.12fr;margin-bottom:23px}.switch button.on{background:#2b3442;color:#f1f6ff;box-shadow:0 1px 5px #0003}.switch button.on svg{color:var(--mint)}.switch button{padding:12px 9px}
+.inputbox{background:var(--field);border:1px solid #354052;border-radius:13px;overflow:hidden;padding:16px 17px 9px;transition:.2s}.inputbox:focus-within{border-color:var(--mint)}textarea{width:100%;height:113px;resize:vertical;min-height:80px;background:none;border:0;outline:0!important;font-size:clamp(20px,2.1vw,26px);letter-spacing:-.024em;line-height:1.42;padding:0;font-weight:500}.minor{color:var(--muted);font-size:14px}.subtle{color:var(--muted);font-size:14px;font-weight:450;padding:6px}.byte{font:14px var(--mono);color:var(--muted)}
+.examples{gap:8px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.examples button{border-color:#343c49;color:#e0e6ef;border-radius:8px;padding:7px 11px;font-weight:450}.examples button:hover{border-color:var(--mint)}
+.bottom{margin-top:auto;padding-top:26px}.desc{display:flex;gap:12px;align-items:flex-start;border-top:1px solid #303642;padding-top:18px}.desc svg{color:var(--mint);margin-top:3px}.desc strong{font-weight:600;font-size:15px;display:block}.desc p{font-size:14px;line-height:1.5;margin-top:3px}.signal{background:linear-gradient(145deg,#1b1f30,#131824 65%);border-color:#35394b}.signal h2,.pane h2{display:flex;align-items:center;gap:10px}.signal h2 svg{color:var(--purple);height:22px;width:22px}.filetype{font:13px var(--mono);letter-spacing:.06em;color:#b4bed5}
+.graph{position:relative;margin:24px 0 12px;background-color:#0d111b;background-image:linear-gradient(#a49df009 1px,transparent 1px),linear-gradient(90deg,#a49df009 1px,transparent 1px);background-size:30px 30px;border-radius:14px;overflow:hidden;border:1px solid #303548;flex:1;min-height:175px}.graph canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer}.duration{font:14px var(--mono);color:#c5c8de}.duration span:first-child{color:var(--mint)}.actions{display:flex;gap:12px;margin-top:23px}.actions>*{flex:1;min-width:0;padding:15px 11px}.primary{background:var(--mint);color:#0c2c23;font-weight:660}.primary:hover{background:#b0ffdf}.secondary{background:#212735;color:#f5f7ff;border-color:#41485a}.secondary:hover{background:#2d3746}.status{margin-top:16px;font-size:14px;line-height:1.52;min-height:42px}.warning{color:#ffbc9b!important}.foot{display:flex;gap:9px;align-items:center;margin-top:24px;font-size:14px;color:var(--muted)}.foot svg{width:16px;color:#9eacbf}.foot button{margin-left:auto;white-space:normal}
+.drop{padding:25px 12px;flex-direction:column;white-space:normal;border:1.5px dashed #515c73;border-radius:14px;background:#0e131d;width:100%;min-height:135px;gap:8px}.drop:hover,.drop.hover{border-color:var(--mint);background:#18343266}.drop svg{width:30px;height:30px;color:var(--mint)}.drop .minor{font-weight:400}.picked{display:flex;align-items:center;gap:14px;min-height:80px}.picked img,.picked canvas{width:72px;height:72px;object-fit:contain;border-radius:10px;background:#0a101a;flex:none}.picked canvas{image-rendering:pixelated}.picked div{min-width:0;flex:1}.fileName{display:block;word-break:break-all;line-height:1.3;max-height:4em;overflow:auto}.highlight{color:var(--mint)}.fileinfo{margin-top:14px}.radio{display:flex;gap:10px;align-items:flex-start;padding:12px;margin-top:9px;border:1px solid #363f50;border-radius:11px;cursor:pointer}.radio:has(input:checked){background:#1c3532;border-color:#53786d}input[type=radio]{accent-color:var(--mint);margin:4px 2px 0;flex:none;width:16px;height:16px}.radio span{display:block;font-size:15px;font-weight:600}.radio small{display:block;font-size:14px;color:#bcc6d3;font-weight:400}
+.recv .drop{margin:20px 0 15px;min-height:140px}.recv .actions{margin:0}.recv .pane{min-height:390px}.recv .desc{margin-top:auto}.recv .status{margin-bottom:12px}.empty{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;padding:28px 0}.empty svg{width:57px;height:57px;color:var(--purple);stroke-width:1.25;margin-bottom:18px}.empty p{max-width:280px;font-size:15px;margin-top:6px}.recvText{white-space:pre-wrap;word-break:break-word;font-size:22px;letter-spacing:-.02em;max-height:255px;overflow:auto;padding:17px;border-radius:13px;background:var(--field);margin:20px 0}.preview{display:block;margin:19px auto;height:auto;max-width:100%;max-height:248px;border-radius:10px;object-fit:contain}.preview.tiny{width:200px;image-rendering:pixelated}.recovered{margin-top:18px;font-weight:600;word-break:break-all}.meter{width:100%;height:6px;margin:18px 0 0;border-radius:9px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--mint);width:0;transition:width .12s}
+dialog{border:1px solid #40485a;background:#141923;color:var(--ink);border-radius:20px;padding:24px;width:min(94vw,565px);max-height:85svh}dialog::backdrop{background:#050810ba;backdrop-filter:blur(6px)}dialog p{margin:5px 0 14px;line-height:1.55;font-size:15px}dialog h3{margin-top:16px;color:var(--mint)}.notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);color:#e4fff3;background:#17372c;border:1px solid #78d7b5;border-radius:12px;padding:12px 18px;max-width:94%;width:max-content;font-size:15px;z-index:2}.close{padding:8px}.recording{background:#ffd1b8}
+@media(max-width:900px){.tools span{display:none}.tools{gap:2px}.grid{gap:15px}.pane{padding:20px}.actions{gap:8px}.actions>*{font-size:15px;gap:6px}.switch button{font-size:14px}.nav button{min-width:112px}}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:10px;height:auto;padding:12px 0}.brand{font-size:1.3rem}.brand svg{width:29px;height:29px}.tools{flex:auto}.nav{width:100%;order:3}.nav button{flex:1;padding:9px 6px}.grid{grid-template-columns:1fr}.wrap{width:min(92%,540px)}.lead{margin-bottom:17px}.lead h1{font-size:30px;letter-spacing:-.044em}.lead p{font-size:15px;margin-top:6px}main{padding:21px 0}.pane{padding:17px;border-radius:18px}.switch{margin-bottom:15px}.switch button{padding:9px 6px}.inputbox{padding:12px 13px 6px}textarea{height:67px;min-height:60px;font-size:20px}.examples{margin-top:10px;gap:6px}.examples button{padding:6px 9px}.bottom{padding-top:13px}.desc{padding-top:12px;gap:8px}.desc p{margin-top:0}.graph{min-height:112px;margin:13px 0 8px}.actions{margin-top:16px}.status{margin-top:12px;min-height:auto}.foot{align-items:flex-start;flex-wrap:wrap;margin:17px 0}.foot span{flex:1}.foot button{padding-top:0}.recv .pane{min-height:290px}.filetype{font-size:12px}.recv .drop{margin-top:12px}h2{font-size:18px}.tools button{padding:8px}}
+@media(max-width:380px){.actions>*{padding:13px 5px;font-size:14px}.examples{font-size:13px}.lead h1{font-size:27px}.tools button{padding:6px}.examples button{padding:6px}.pane{padding:14px}.foot button{display:none}}
+.portable{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mint);font-weight:600}
+.portable:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media(max-width:385px){header .wrap{gap:6px}.brand{font-size:1.1rem;gap:5px}.brand svg{width:23px}.portable{font-size:13px}}
+
+.recv .drop{min-height:98px;margin:16px 0 12px;padding:14px 10px}
+.recv .actions{flex-wrap:wrap}
+.recv .drop{min-height:128px}
+.preview.soundPhoto{width:228px;max-height:265px;object-fit:contain;background:#0e121a}
+#mini{image-rendering:auto}
+#photoMeta{color:var(--mint)}
+#open .minor{line-height:1.5;text-align:center}
+#micHelp{padding:13px 15px;margin:0 0 14px;border-radius:12px;border:1px solid #465268;background:#101622;color:#d5deeb;font-size:15px}
+#micHelp a{color:var(--mint);display:inline-block;margin:4px 0 0;line-height:1.6;font-weight:600;text-underline-offset:3px}
+#micHelp b{display:block;margin-bottom:4px}
+#recInfo{white-space:pre-line}
+@media(max-width:420px){.recv .actions>*{font-size:14px;padding:13px 6px;gap:5px}.recv .actions button svg{width:16px}}
+</style></head><body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7.5 9v14M13 3v26M18.5 7v18M24 11v10M29.5 14v4"/></svg>EchoDrop</div>
+<nav class="nav" aria-label="Transfer mode"><button class="on" id="sendTab" aria-pressed="true" data-icon="send">Send</button><button id="receiveTab" aria-pressed="false" data-icon="receive">Receive</button></nav>
+<div class="tools"><button id="help" data-icon="help" aria-label="How it works" title="How it works"><span>How it works</span></button><div class="portable">Offline</div></div>
+</div></header>
+<main class="wrap">
+<section id="send">
+<div class="lead"><h1>Turn text and files into sound</h1><p>Play tones for a nearby device or save a WAV to share.</p></div>
+<div class="grid">
+<div class="pane">
+<div class="switch"><button id="textMode" class="on" aria-pressed="true" data-icon="text">Text</button><button id="fileMode" aria-pressed="false" data-icon="image">Image or file</button></div>
+<div id="typing">
+<div class="inputbox"><textarea id="message" rows="3" aria-label="Message to encode" placeholder="Type a message…" maxlength="50000" spellcheck="false">Ambrish is a good boy</textarea>
+<div class="row"><span class="byte" id="bytes">21 bytes</span><button id="clear" class="subtle" data-icon="x">Clear</button></div></div>
+<div class="examples"><span>Try</span><button>OK</button><button>नमस्ते</button><button>Ambrish is a good boy</button></div>
+</div>
+<div id="upload" hidden>
+<button class="drop" id="choose" data-icon="file"><strong>Choose a photo or file</strong><span class="minor">Drop any format here, up to 16 MiB</span></button>
+<input type="file" id="file" hidden>
+<div id="picked" hidden>
+<div class="picked"><img id="pic" alt="Source image" hidden><canvas id="mini" width="20" height="20" hidden></canvas><div><b class="fileName" id="sourceName"></b><span class="minor" id="sourceSize"></span></div><button class="secondary" id="change">Change</button></div>
+<div class="fileinfo">
+<label class="radio" id="thumbOption" hidden><input type="radio" name="format" value="thumb" id="thumb"><span>Photo by sound<small id="photoMeta">Compressed picture with error correction.</small><small>Play all tones at 1×. Use this version on both devices.</small></span></label>
+<label class="radio"><input type="radio" checked name="format" value="fast" id="full"><span>Original file · WAV only<small>Send the saved WAV directly. Speaker playback cannot preserve the original.</small></span></label>
+<label class="radio" id="airOption" hidden><input type="radio" name="format" value="air"><span>Play small file<small>For files up to 1 KiB. Use in a quiet room.</small></span></label>
+</div></div>
+</div>
+<div class="bottom"><div class="desc"><span data-icon="radio"></span><div><strong id="format">Java receiver compatible</strong><p id="explain">Use Start listening on your laptop, then play the sound here.</p></div></div></div>
+</div>
+<div class="pane signal">
+<div class="row"><h2><span data-icon="wave"></span>Sound preview</h2><span class="filetype" id="rate">WAV / 44.1 kHz</span></div>
+<div class="graph"><canvas id="canvas" role="slider" tabindex="0" aria-label="Seek in audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas></div>
+<div class="row duration"><span id="current">0:00.0</span><span id="length">0:06.1</span></div>
+<div class="actions"><button class="primary" data-icon="play" id="play">Play sound</button><button class="secondary" data-icon="down" id="save">Save WAV</button></div>
+<p id="sendInfo" class="status" aria-live="polite"></p>
+</div></div>
+</section>
+<section id="receive" class="recv" hidden>
+<div class="lead"><h1>Receive a message or photo</h1><p>Listen live or open a recording of the tones. For full photos and files, use the original WAV.</p></div>
+<div class="grid">
+<div class="pane">
+<h2>Audio input</h2>
+<button class="drop" id="open" data-icon="file"><strong>Open audio</strong><span class="minor">WAV, MP3, M4A or a phone recording</span></button>
+<input type="file" id="wav" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.webm,.3gp,.mp4,.amr,.flac" hidden>
+<div class="actions"><button id="listen" class="primary" data-icon="mic">Listen</button><button id="use" class="secondary" data-icon="wave">Test last WAV</button></div>
+<div class="meter" id="meter" hidden><i></i></div>
+<p id="recInfo" class="status" aria-live="polite">Tap Listen before the tones start. After playback ends, tap Stop &amp; decode. For photos, choose Photo by sound on the sender.</p>
+<div id="micHelp" hidden><b id="micHeading">Try Chrome’s address bar</b><span id="micDetail"></span><br><a id="liveAddress" target="_blank" rel="noopener" href="https://echodrop-studio-noida-6p4m.activeferry256.chatgpt.site/?mode=receive">Open live receiver</a></div><div class="desc"><span data-icon="help"></span><p>For a saved recording, tap Open audio and choose the full clip. Supported formats depend on your browser. Full-quality files need the original EchoDrop WAV.</p></div>
+</div>
+<div class="pane signal"><h2><span data-icon="receive"></span>Decoded result</h2>
+<div class="empty" id="empty"><span data-icon="wave"></span><h3>Ready to receive</h3><p>Try Test last WAV to recover the sample message. Switch to Send to create your own.</p></div>
+<div id="result" hidden><div class="recovered" id="resName"></div><div class="minor" id="resSize"></div><div class="recvText" id="resText" hidden></div><img class="preview" id="resImg" alt="Recovered image" hidden><div class="actions"><button id="recover" data-icon="down" class="primary">Save file</button><button id="copy" data-icon="copy" class="secondary" hidden>Copy text</button></div></div>
+</div></div>
+</section>
+<div class="foot"><span data-icon="shield"></span><span>Processing stays on this device. Only send non-sensitive data.</span><button class="subtle" id="explainButton">Sound formats</button></div>
+</main>
+<dialog id="guide"><div class="row"><h2>How EchoDrop works</h2><button class="close" data-icon="x" aria-label="Close help" id="close"></button></div>
+<h3>Send short text from this app</h3><p>Type up to 28 UTF-8 bytes. A letter becomes two notes, each lasting 0.1 seconds. A timing tone plays alongside each note. On your laptop, open EchoDrop and select Start listening. Play the sound on your phone at normal speed, or choose Open WAV on the laptop.</p>
+<h3>Keep an original photo or file</h3><p>Choose Image or file, select Original file and use Save WAV. Share it as a document. On another device, open EchoDrop Studio and select Receive, then Open audio. Each file byte controls an audio sample. Recording, trimming or converting the WAV can change the data.</p>
+<h3>Use the speaker and microphone</h3><p>In Studio, use Listen on the receiving device before playback. Then tap Stop &amp; decode. Longer text and small files up to 1 KiB use four simultaneous notes. Larger inputs need the WAV. For pictures choose Photo by sound. Studio sends a compressed copy in short packets with extra data to repair errors. Open the new Studio on both devices. The Java receiver only handles short text.</p>
+<h3>Test on one device</h3><p>Choose Receive and Test last WAV. This decodes the sound you just made without the microphone. This file works on its own. Keep the HTML file to use it again. Microphone permissions depend on your browser.</p>
+<h3>Public messages only</h3><p>Tones are audible. Start at low volume, away from your ears. Anyone with a decoder can read them. Open recovered files only if you trust the sender.</p></dialog>
+<div role="status" id="notice" class="notice" hidden></div>
+<script>
+// EchoDrop Studio. All encoding and decoding takes place on this device.
+const Echo=(()=>{
+'use strict';
+const RATE=44100, LIMIT=16*1024*1024, AIR=1024, S=2646, enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
+const textBytes=s=>enc.encode(s);
+const bad=msg=>{throw new Error(msg)};
+const crcLut=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0});
+function crc(buf){let v=0xffffffff;for(let k=0;k<buf.length;k++)v=crcLut[(v^buf[k])&255]^(v>>>8);return (~v)>>>0}
+function safeName(s){
+  let name=(s||'file').split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*\u202a-\u202e\u2066-\u2069]/g,'_').replace(/^[. ]+|[. ]+$/g,'')||'file';
+  if(enc.encode(name).length>240){const end=name.lastIndexOf('.'),ext=end>0&&name.length-end<16?name.slice(end):'';name=Array.from(name).slice(0,42).join('')+ext}
+  return name;
+}
+function clip(s,n){let t='';for(const c of s){if(enc.encode(t+c).length>n)break;t+=c}return t}
+function wav(pcm,rate=RATE){
+  const h=new ArrayBuffer(44),v=new DataView(h);
+  function tag(i,t){for(let j=0;j<t.length;j++)v.setUint8(i+j,t.charCodeAt(j))}
+  function u16(i,n){v.setUint16(i,n,true)} function u32(i,n){v.setUint32(i,n,true)}
+  tag(0,'RIFF');u32(4,36+pcm.byteLength);tag(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,rate);
+  u32(28,2*rate);u16(32,2);u16(34,16);tag(36,'data');u32(40,pcm.byteLength);
+  return new Blob([h,pcm],{type:'audio/wav'});
+}
+function readWav(buf){
+  const v=new DataView(buf),txt=i=>String.fromCharCode(...new Uint8Array(buf,i,4));
+  if(buf.byteLength<44||txt(0)!=='RIFF'||txt(8)!=='WAVE')bad('This audio does not contain PCM WAV data.');
+  let rate=0,ch=0;
+  for(let i=12;i+8<=buf.byteLength;){
+    const name=txt(i),len=v.getUint32(i+4,true);i+=8;
+    if(i+len>buf.byteLength)bad('The WAV ends too early. Download the complete audio.');
+    if(name==='fmt '&&len>=16){
+      if(v.getUint16(i,true)!==1||v.getUint16(i+14,true)!==16)bad('Use the original 16-bit PCM WAV.');
+      rate=v.getUint32(i+4,true);ch=v.getUint16(i+2,true);
+    }
+    if(name==='data'&&rate>=8000&&rate<=96000&&(ch===1||ch===2)){
+      if(len%(2*ch))bad('Incomplete audio samples.');
+      const data=new Int16Array(buf,i,len/2);
+      if(ch===1)return {samples:data,rate};
+      let x=new Int16Array(data.length/2);
+      for(let j=0;j<x.length;j++)x[j]=(data[2*j]+data[2*j+1])/2;
+      return {samples:x,rate};
+    }
+    i+=len+(len%2);
+  }
+  bad('This file has no readable PCM audio.');
+}
+// Matches the 100 ms dual-tone protocol in EchoDrop.java and EchoDrop2.java.
+function legacy(str){
+  const u=enc.encode(str);if(!u.length||u.length>28)bad('Legacy text needs 1 to 28 UTF-8 bytes.');
+  let a=0,b=0;for(const c of u){a=(a+c)%255;b=(b+a)%255}
+  const symbols=[234,61,197,u.length,...u,a,b].flatMap(n=>[n>>4,n&15]);
+  const x=new Int16Array(30870+4410*symbols.length),tau=2*Math.PI/RATE;
+  symbols.forEach((k,n)=>{
+    const clock=(n%2?800:600)*tau,data=(1000+100*k)*tau;
+    for(let i=0;i<4410;i++){
+      const fade=Math.min(1,i/250,(4409-i)/250);
+      x[15435+4410*n+i]=Math.round(Math.fround(fade*(.19*Math.sin(clock*i)+.26*Math.sin(data*i)))*32767);
+    }
+  });
+  return x;
+}
+// Header, type, name length, file size, name, content and CRC-32. No RIFF metadata carries data.
+function pack(data,type,name){
+  const n=enc.encode(safeName(name));
+  if(data.length>LIMIT||!data.length)bad('Choose a nonempty file up to 16 MiB.');
+  const p=new Uint8Array(14+n.length+data.length),v=new DataView(p.buffer);
+  p.set([69,68,51,53,type,n.length]);v.setUint32(6,data.length);p.set(n,10);p.set(data,10+n.length);
+  v.setUint32(p.length-4,crc(p.subarray(0,p.length-4)));return p;
+}
+function sizeOf(p){
+  if(p.length<10||p[0]!==69||p[1]!==68||p[2]!==51||p[3]!==53||p[4]<1||p[4]>4)return 0;
+  const len=new DataView(p.buffer,p.byteOffset,p.byteLength).getUint32(6);
+  return len>0&&len<=LIMIT?14+p[5]+len:0;
+}
+function unpack(p){
+  const n=sizeOf(p);if(!n||p.length<n)bad('Incomplete file audio. Use the whole WAV.');
+  if(new DataView(p.buffer,p.byteOffset,p.byteLength).getUint32(n-4)!==crc(p.subarray(0,n-4)))bad('Audio changed or incomplete. Try the original WAV.');
+  const name=safeName(dec.decode(p.subarray(10,10+p[5]))),data=p.slice(10+p[5],n-4);
+  if(p[4]===3&&data.length!==400)bad('Photo preview incomplete.');
+  return {type:p[4],name,data,text:p[4]===1?dec.decode(data):null};
+}
+const sync=[0xe269,0x3b97,0x85d2,0x42ae,0x9c51,0x7a04];
+const banks=[700,1600,2500,3400];
+const waves=[];
+function wordTone(x,offset,word){
+  let notes=[];
+  for(let b=0;b<4;b++){
+    const key=b*16+((word>>(b*4))&15);
+    if(!waves[key])waves[key]=Float32Array.from({length:S},(_,i)=>Math.sin(2*Math.PI*i*(banks[b]+50*(key%16))/RATE));
+    notes.push(waves[key]);
+  }
+  for(let i=0;i<S;i++){
+    const fade=Math.min(1,i/150,(S-1-i)/150);
+    x[offset+i]=Math.round(3450*fade*(notes[0][i]+notes[1][i]+notes[2][i]+notes[3][i]));
+  }
+}
+// Acoustic image packets. Each packet has its own timing reference and is
+// protected with a systematic RS(48,32) code. The complete file is CRC checked.
+const photoModem=(()=>{
+  const GF=new Uint8Array(510),log=new Uint8Array(256);
+  for(let n=0,a=1;n<255;n++){GF[n]=GF[n+255]=a;log[a]=n;a<<=1;if(a&256)a^=0x11d}
+  const mul=(a,b)=>a&&b?GF[log[a]+log[b]]:0;
+  const div=(a,b)=>a?GF[log[a]+255-log[b]]:0;
+  const ev=(v,x)=>{let z=0;for(let i=0;i<v.length;i++)z=mul(z,x)^v[i];return z};
+  let g=[1];
+  for(let k=0;k<16;k++){
+    const next=new Uint8Array(g.length+1);
+    g.forEach((z,j)=>{next[j]^=z;next[j+1]^=mul(z,GF[k])});g=next;
+  }
+  function protect(payload){
+    const w=new Uint8Array(48);w.set(payload);
+    for(let i=0;i<32;i++){const a=w[i];for(let j=0;j<=16;j++)w[i+j]^=mul(a,g[j])}
+    w.set(payload);return w;
+  }
+  function correct(w){
+    const s=Array.from({length:16},(_,i)=>ev(w,GF[i]));
+    if(!s.some(Boolean))return w;
+    let a=new Uint8Array(17),b=new Uint8Array(17),len=0,skip=1,prior=1;
+    a[0]=b[0]=1;
+    for(let n=0;n<16;n++){
+      let d=s[n];for(let i=1;i<=len;i++)d^=mul(a[i],s[n-i]);
+      if(!d){skip++;continue}
+      const old=a.slice(),scale=div(d,prior);
+      for(let j=skip;j<=16;j++)a[j]^=mul(scale,b[j-skip]);
+      if(2*len<=n){len=n+1-len;b=old;prior=d;skip=1}else skip++;
+    }
+    if(len>8||!len)return null;
+    const at=[];
+    for(let i=0;i<48;i++){
+      const x=GF[255-(47-i)];let value=0;
+      for(let j=len;j>=0;j--)value=mul(value,x)^a[j];
+      if(!value)at.push(i);
+    }
+    if(at.length!==len)return null;
+    const mat=at.map((_,i)=>[...at.map(pos=>GF[(i*(47-pos))%255]),s[i]]);
+    for(let i=0;i<len;i++){
+      const row=mat[i];if(!row[i])return null;
+      const pivot=row[i];for(let j=i;j<=len;j++)row[j]=div(row[j],pivot);
+      for(let k=0;k<len;k++)if(k!==i){const f=mat[k][i];for(let j=i;j<=len;j++)mat[k][j]^=mul(f,row[j])}
+    }
+    at.forEach((pos,i)=>w[pos]^=mat[i][len]);
+    for(let k=0;k<16;k++)if(ev(w,GF[k]))return null;
+    return w;
+  }
+  const pre=[0x2b3,0xd58,0x58e,0xb16,0x4da],N=1764,step=512,frames=pre.length+32;
+  const freq=(b,n)=>500+1000*b+62.5*n;
+  const wave=[];
+  function write(x,offset,word){
+    for(let b=0;b<3;b++){
+      const k=(word>>(4*b))&15,i=b*16+k;
+      if(!wave[i])wave[i]=Int16Array.from({length:N},(_,j)=>Math.round(5620*Math.min(1,j/134,(N-1-j)/134)*Math.sin(2*Math.PI*freq(b,k)*j/RATE)));
+      const v=wave[i];for(let t=0;t<N;t++)x[offset+t]+=v[t];
+    }
+  }
+  function encode(packet){
+    const count=Math.ceil(packet.length/30);
+    if(count<1||count>40)bad('Acoustic picture is too large.');
+    const parts=Array.from({length:count+2},()=>new Uint8Array(30));
+    for(let i=0;i<count;i++){
+      parts[i].set(packet.subarray(30*i,30*i+30));
+      parts[i].forEach((v,k)=>{parts[count][k]^=v;parts[count+1][k]^=mul(v,GF[i])});
+    }
+    const x=new Int16Array(44100+parts.length*frames*N);let t=22050;
+    function add(v){write(x,t,v);t+=N}
+    parts.forEach((part,index)=>{
+      pre.forEach(add);
+      const payload=new Uint8Array(32);payload.set([index,count]);payload.set(part,2);
+      const code=protect(payload);
+      for(let i=0;i<48;i+=3){
+        add((code[i]>>4)|((code[i+1]>>4)<<4)|((code[i+2]>>4)<<8));
+        add((code[i]&15)|((code[i+1]&15)<<4)|((code[i+2]&15)<<8));
+      }
+    });
+    return x;
+  }
+  function join(parts,count){
+    const missing=[];
+    for(let i=0;i<count;i++)if(!parts[i])missing.push(i);
+    if(missing.length>2||parts.filter(Boolean).length<count)return null;
+    const [i,j]=missing;
+    if(missing.length){
+      const p=parts[count]?.slice(),q=parts[count+1]?.slice();
+      for(let n=0;n<count;n++)if(parts[n])parts[n].forEach((z,k)=>{if(p)p[k]^=z;if(q)q[k]^=mul(z,GF[n])});
+      if(missing.length===1)parts[i]=p||q.map(z=>div(z,GF[i]));
+      else{
+        parts[i]=p.map((z,k)=>div(q[k]^mul(z,GF[j]),GF[i]^GF[j]));
+        parts[j]=p.map((z,k)=>z^parts[i][k]);
+      }
+    }
+    const buf=new Uint8Array(30*count);
+    for(let n=0;n<count;n++)buf.set(parts[n],n*30);
+    try{
+      const result=unpack(buf);
+      if(result.type===4&&['photo.webp','photo.jpg','photo.png'].includes(result.name))return {...result,repaired:missing.length};
+    }catch{}
+    return null;
+  }
+  const coeff=Array.from({length:48},(_,i)=>2*Math.cos(2*Math.PI*freq(i>>4,i&15)/12800));
+  const win=Float32Array.from({length:410},(_,j)=>.5-.5*Math.cos(2*Math.PI*j/409));
+  function read(x){
+    if(x.length<step*frames)return null;
+    const frame=new Float32Array(410);
+    function tone(t,b){
+      const start=Math.round(t)-205;
+      if(start<0||start+410>x.length)return -1;
+      for(let j=0;j<410;j++)frame[j]=x[start+j]*win[j];
+      let max=1e-10,best=-1;
+      for(let k=0;k<16;k++){
+        const a=coeff[b*16+k];let u=0,v=0;
+        for(let j=0;j<410;j++){let z=frame[j]+a*u-v;v=u;u=z}
+        const p=u*u+v*v-a*u*v;if(p>max){max=p;best=k}
+      }
+      return best;
+    }
+    const candidates=[];let group;
+    for(let t=208;t+(frames-1)*step+190<x.length;t+=128){
+      if(tone(t,0)!==(pre[0]&15)&&tone(t+step,1)!==((pre[1]>>4)&15))continue;
+      let hits=0,miss=0;
+      for(let k=0;k<pre.length&&miss<=4;k++)for(let b=0;b<3;b++){
+        if(tone(t+step*k,b)===((pre[k]>>(4*b))&15))hits++;else miss++;
+      }
+      if(hits<11)continue;
+      if(!group||t-group.last>step){group={first:t,last:t,hits};candidates.push(group)}
+      else{if(hits>group.hits){group.first=t;group.hits=hits}if(hits>=group.hits)group.last=t}
+    }
+    if(!candidates.length)return null;
+    const groups=new Map();
+    function getBlock(start,stride){
+      const w=new Uint8Array(48);
+      for(let i=0;i<48;i+=3)for(let b=0;b<3;b++){
+        const t=start+(pre.length+i/3*2)*stride;
+        w[i+b]=(tone(t,b)<<4)|tone(t+stride,b);
+      }
+      const v=correct(w);
+      return v&&v[1]>=1&&v[1]<=40&&v[0]<v[1]+2?v:null;
+    }
+    for(const a of candidates.slice(0,110)){
+      let block;
+      const middle=(a.first+a.last)/2;
+      for(const [delta,drift] of [[0,0],[56,0],[-56,0],[0,2.6],[0,-2.6],[105,0],[-105,0]]){
+        block=getBlock(middle+delta,step+drift);if(block)break;
+      }
+      if(!block)continue;
+      const [index,n]=block;
+      if(!groups.has(n))groups.set(n,new Array(n+2));
+      const parts=groups.get(n);parts[index]=block.slice(2,32);
+      if(parts.filter(Boolean).length>=n){
+        const ready=join(parts.slice(),n);if(ready)return ready;
+      }
+    }
+    if(groups.size){
+      const [n,parts]=Array.from(groups.entries()).sort((a,b)=>b[1].filter(Boolean).length-a[1].filter(Boolean).length)[0];
+      const have=parts.filter(Boolean).length;
+      bad('Incomplete photo. Received '+have+' of '+n+' required packets. Record all the tones at 1× or open the sender’s saved audio.');
+    }
+    return null;
+  }
+  return {encode,read};
+})();
+function build(data,type,name,style){
+  if(style==='photo')return photoModem.encode(pack(data,4,name));
+  if(style==='legacy')return legacy(dec.decode(data));
+  const air=style==='air',p=pack(data,type,name);
+  if(air&&data.length>AIR)bad('Choose WAV mode for over 1 KiB.');
+  const label=clip((air?'~AIR ':'~WAV ')+(type===3?'Photo preview':name),28);
+  const head=legacy(label);
+  if(!air){
+    // Lossless amplitude modulation. Each byte controls one signed sample.
+    // The receiver uses the exact amplitudes, so speaker playback cannot carry this mode.
+    const x=new Int16Array(head.length+p.length+8820);x.set(head);
+    for(let i=0;i<p.length;i++)x[head.length+i]=((i%44)<22?1:-1)*(2*p[i]-255)*11;
+    return x;
+  }
+  // Four independent tone bands carry 16 bits per 60 ms. Every group of four
+  // words has one parity word. The CRC checks the whole recovered payload.
+  const groups=Math.ceil(p.length/8),x=new Int16Array(head.length+(sync.length+5*groups)*S+15435);
+  x.set(head);let at=head.length;
+  function put(n){wordTone(x,at,n);at+=S}
+  sync.forEach(put);
+  for(let k=0;k<groups;k++){
+    let parity=0;
+    for(let j=0;j<4;j++){
+      const w=(p[k*8+j*2]<<8)|(p[k*8+j*2+1]||0);parity^=w;put(w);
+    }put(parity);
+  }
+  return x;
+}
+function fast(samples){
+  // Every compatible Java header has one of 28 possible durations.
+  for(let n=1;n<=28;n++){
+    const start=30870+8820*(6+n);if(start+14>samples.length)break;
+    const get=i=>((samples[start+i]*((i%44)<22?1:-1))/11+255)/2;
+    if(get(0)!==69||get(1)!==68||get(2)!==51||get(3)!==53)continue;
+    const length=sizeOf(Uint8Array.from({length:10},(_,i)=>get(i)));
+    if(!length||start+length>samples.length)bad('Incomplete WAV. Use the original download.');
+    const p=new Uint8Array(length);
+    for(let i=0;i<length;i++){
+      const v=get(i);if(v<0||v>255||!Number.isInteger(v))bad('Sample levels changed. Use the original WAV.');p[i]=v;
+    }
+    return unpack(p);
+  }return null;
+}
+function resample(x,rate){
+  const out=new Float32Array(Math.floor((x.length-1)*12800/rate)),scale=x instanceof Int16Array?1/32768:1;
+  for(let i=0;i<out.length;i++){const j=i*rate/12800,k=Math.floor(j);out[i]=(x[k]+(x[k+1]-x[k])*(j-k))*scale}
+  return out;
+}
+const hann=Float64Array.from({length:512},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/511));
+const coeff=Float64Array.from({length:176},(_,k)=>2*Math.cos(2*Math.PI*k/256));
+function power(x,at,c){let a=0,b=0;for(let j=0;j<512;j++){const d=x[at+j]*hann[j]+c*a-b;b=a;a=d}return Math.max(0,a*a+b*b-c*a*b)}
+function winner(x,center,base,step){
+  const at=Math.round(center)-256;if(at<0||at+512>x.length)return [-1,0];
+  let win=0,other=0,num=-1;
+  for(let k=0;k<16;k++){const val=power(x,at,coeff[base+k*step]);if(val>win){other=win;win=val;num=k}else other=Math.max(other,val)}
+  return [num,win/(win+other+1e-8)];
+}
+function decodeText(x){
+  const marker=[14,10,3,13,12,5],cache=new Map();
+  function tone(t){if(!cache.has(t))cache.set(t,winner(x,t,20,2));return cache.get(t)}
+  for(let first=256;first+13*1280+256<=x.length;first+=128){
+    const [n,q]=tone(first);if(n!==14||q<.60)continue;
+    let found=1;for(let k=1;k<6;k++){if(tone(first+k*1280)[0]===marker[k])found++;if(k+1-found>1)break}
+    if(found<5)continue;
+    for(const period of [1280,1274,1286]){
+      const note=k=>tone(first+k*period)[0],byte=k=>(note(k)<<4)|note(k+1);
+      const len=byte(6);if(len<1||len>28||first+(11+len*2)*period+256>x.length)continue;
+      let a=0,b=0;const bytes=new Uint8Array(len);let valid=true;
+      for(let j=0;j<len;j++){let v=byte(8+2*j);if(v<0){valid=false;break}bytes[j]=v;a=(a+v)%255;b=(b+a)%255}
+      if(!valid||a!==byte(8+2*len)||b!==byte(10+2*len))continue;
+      try{const text=dec.decode(bytes);if(text&&!/[\x00-\x1f\x7f]/.test(text))return {type:1,text,name:'message.txt',data:bytes}}catch{}
+    }
+  }return null;
+}
+function readAir(x){
+  const candidates=[],cache=new Map();
+  function band(t,b){const key=Math.round(t)*4+b;if(!cache.has(key))cache.set(key,winner(x,t,banks[b]/50,1));return cache.get(key)}
+  // Find the preamble from measured sound, independent of leading silence.
+  for(let t=256;t+10*768+256<=x.length;t+=128){
+    const [a,q]=band(t,0);if(a!==(sync[0]&15)||q<.55)continue;
+    let hits=0,confidence=0;
+    for(let i=0;i<6;i++)for(let b=0;b<4;b++){
+      const [k,c]=band(t+768*i,b);
+      if(k===((sync[i]>>(4*b))&15)){hits++;confidence+=c}
+    }
+    if(hits>=20)candidates.push([t,confidence]);
+  }
+  candidates.sort((a,b)=>b[1]-a[1]);
+  for(const [center] of candidates.slice(0,6))for(const delta of [0,64,-64])for(const stride of [768,767.8,768.2,767.6,768.4]){
+    const bytes=new Uint8Array(1280);let used=0,goal=0;
+    const first=center+delta;
+    for(let n=6;first+(n+4)*stride+256<=x.length&&used<bytes.length;n+=5){
+      const words=[0,0,0,0,0];
+      for(let b=0;b<4;b++){
+        let syndrome=0,weakest=2,jweak=0;
+        for(let j=0;j<5;j++){
+          const [k,q]=band(first+(n+j)*stride,b);
+          const value=k<0?0:k;words[j]|=value<<(b*4);syndrome^=value;
+          if(q<weakest){weakest=q;jweak=j}
+        }
+        if(syndrome)words[jweak]^=syndrome<<(4*b);
+      }
+      for(let j=0;j<4;j++){bytes[used++]=words[j]>>8;bytes[used++]=words[j]&255}
+      if(used===16){goal=sizeOf(bytes);if(!goal||goal>bytes.length)break}
+      if(goal&&used>=goal){try{return unpack(bytes)}catch{break}}
+    }
+  }
+  return null;
+}
+function decode(samples,rate){
+  if(samples.length<rate*.25)bad('No usable sound. Play the entire message.');
+  if(rate===RATE && samples instanceof Int16Array){const result=fast(samples);if(result)return result}
+  const x=resample(samples.subarray(0,rate*105),rate);
+  const text=decodeText(x.subarray(0,12800*30));
+  if(text&&text.text.startsWith('~WAV '))bad('This recording contains the Original file signal. Ask for the saved WAV or resend as Photo by sound.');
+  if(text&&!text.text.startsWith('~AIR '))return text;
+  if(!text){
+    const photo=photoModem.read(x);if(photo)return photo;
+  }
+  const item=readAir(x);if(item)return item;
+  if(text)bad('Only the file label arrived. Replay the whole sound or open the original WAV.');
+  bad('No complete EchoDrop signal found. Record from before the first tone to after the last one at normal speed.');
+}
+return {RATE,LIMIT,AIR,build,wav,readWav,decode,safeName,textBytes,legacy,unpack,pack};
+})();
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),all=sel=>Array.from(document.querySelectorAll(sel));
+const icons={
+ send:'M3 11 21 3l-7 18-3-8-8-2Zm8 2 10-10',
+ receive:'M12 3v11m-4-4 4 4 4-4M4 14v6h16v-6',
+ text:'M4 7V4h16v3M12 4v16m-4 0h8',
+ image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm-2 14 6-6 4 4 3-3 5 5M14 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
+ wave:'M2 10v4m4-8v12m4-15v18m4-15v12m4-10v8m4-6v4',
+ play:'M6 4v16l14-8Z',pause:'M8 5v14M16 5v14',
+ radio:'M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4M7.5 7.5a6.4 6.4 0 0 0 0 9m9 0a6.4 6.4 0 0 0 0-9M5 4a10.8 10.8 0 0 0 0 16m14 0a10.8 10.8 0 0 0 0-16',
+ shield:'M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6ZM8 12l3 3 5-6',
+ down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ x:'M6 6l12 12M18 6 6 18',help:'M12 2a10 10 0 1 0 .1 0ZM9 9a3 3 0 1 1 4.7 2.5Q12 12.5 12 14m0 3v.1',
+ file:'M14 2H6Q4 2 4 4v16q0 2 2 2h12q2 0 2-2V8ZM14 2v6h6m-8 10v-7m-3 3 3-3 3 3',
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6',
+ stop:'M5 5h14v14H5Z',copy:'M8 8h12v13H8zM4 15V3h11'
+};
+function icon(n){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'" '+(['play','stop'].includes(n)?'fill="currentColor"':n==='pause'?'stroke-width="4"':'')+'/></svg>'}
+all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+function label(id,glyph,txt){$(id).innerHTML=icon(glyph)+txt}
+function select(el,on){el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))}
+function status(id,msg,err=false){$(id).textContent=msg;$(id).classList.toggle('warning',err)}
+let noticeTimer;
+function notify(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3700)}
+function download(blob,name){
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function size(n){return n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+(n===1?' byte':' bytes')}
+function time(n){return Math.floor(n/60)+':'+(Math.floor(n*10+.00001)%600/10).toFixed(1).padStart(4,'0')}
+function modeHelp(heading,detail){$('format').textContent=heading;$('explain').textContent=detail}
+$('help').onclick=$('explainButton').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
+let source='text',file=null,photoBytes=null,imgUrl='',resultUrl='',task=0,recTask=0,sound=null,audioUrl='',pcm=null,duration=0,paintFrame=0,timer,downloadName='EchoDrop.wav',currentResult=null;
+const player=new Audio(),canvas=$('canvas'),ctx=canvas.getContext('2d');
+player.preload='auto';player.volume=.65;
+let graphData=[];
+function graph(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const ratio=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ ctx.setTransform(ratio,0,0,ratio,0,0);const n=Math.max(16,Math.floor((w-32)/4.4));graphData=[];
+ for(let i=0;i<n;i++){
+  if(!pcm){graphData.push(0);continue}
+  const first=Math.floor(i*pcm.length/n),last=Math.min(pcm.length,Math.floor((i+1)*pcm.length/n));
+  const a=first+Math.floor((last-first)*.24),b=Math.min(last,a+440);let peak=0,changes=0;
+  for(let j=a;j<b;j++){peak=Math.max(peak,Math.abs(pcm[j]));if(j>a&&((pcm[j]<0)!==(pcm[j-1]<0)))changes++}
+  const pitch=Math.min(1,changes/Math.max(1,b-a)*8.5);
+  graphData.push(Math.min(.94,Math.pow(peak/15500,.45)*(.14+.78*pitch)*(.82+.18*Math.sin(i*.93))));
+ }
+ paint();
+}
+function paint(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,m=17,dx=(w-2*m)/graphData.length,z=duration?Math.min(1,(player.currentTime||0)/duration):0;
+ if(!w||!graphData.length)return;
+ ctx.clearRect(0,0,w,h);
+ const gradient=ctx.createLinearGradient(0,0,w,0);
+ gradient.addColorStop(0,'#82edcb');gradient.addColorStop(.38,'#70d7f6');gradient.addColorStop(.75,'#b5a0ff');gradient.addColorStop(1,'#d8afff');
+ ctx.lineCap='round';
+ for(let i=0;i<graphData.length;i++){
+  const x=m+(i+.5)*dx,half=Math.max(.7,graphData[i]*h*.40);
+  ctx.lineWidth=2.55;ctx.strokeStyle=pcm?(i/graphData.length<z?'#f3fffe':gradient):'#495068';
+  ctx.beginPath();ctx.moveTo(x,h/2-half);ctx.lineTo(x,h/2+half);ctx.stroke();
+ }
+ for(let i=0;i<=20;i++){const x=m+i*(w-2*m)/20;ctx.lineWidth=1;ctx.strokeStyle='#76809988';ctx.beginPath();ctx.moveTo(x,9);ctx.lineTo(x,i%5?12:16);ctx.stroke()}
+ if(z>0&&z<1){ctx.fillStyle='#fff';ctx.fillRect(m+(w-2*m)*z,6,1.4,h-12)}
+ $('current').textContent=time(player.currentTime||0);canvas.setAttribute('aria-valuenow',Math.round(z*100));
+}
+function tick(){paint();if(!player.paused)paintFrame=requestAnimationFrame(tick)}
+player.onplay=()=>{label('play','pause','Pause');cancelAnimationFrame(paintFrame);tick()};
+player.onpause=()=>{label('play','play','Play sound');cancelAnimationFrame(paintFrame);paint()};
+player.onended=()=>{label('play','play','Play again');paint()};
+player.onseeked=paint;
+canvas.onclick=e=>{if(duration&&player.readyState)player.currentTime=Math.min(1,Math.max(0,(e.offsetX-17)/(canvas.clientWidth-34)))*duration};
+canvas.onkeydown=e=>{if(!duration||!['ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();player.currentTime=Math.min(duration,Math.max(0,player.currentTime+(e.key==='ArrowRight'?1:-1)))};
+new ResizeObserver(()=>graph()).observe(canvas);
+function clearTrack(){
+ player.pause();player.removeAttribute('src');player.load();if(audioUrl)URL.revokeObjectURL(audioUrl);
+ sound=pcm=null;audioUrl='';duration=0;$('current').textContent=$('length').textContent='0:00.0';$('play').disabled=$('save').disabled=$('use').disabled=true;
+ label('play','play','Play sound');graph();
+}
+function update(){
+ clearTimeout(timer);clearTrack();
+ let data,kind,name,style;
+ if(source==='text'){
+  const s=$('message').value;
+  data=Echo.textBytes(s);kind=1;name='message.txt';
+  $('bytes').textContent=size(data.length);
+  if(!s.trim()){status('sendInfo','Type a message to generate sound.');modeHelp('Text mode','Use up to 28 UTF-8 bytes for the Java app.');return}
+  style=data.length<=28&&!/[\x00-\x1f\x7f]/.test(s)&&!/^~(AIR|WAV) /.test(s)?'legacy':data.length<=Echo.AIR?'air':'fast';
+ }else{
+  if(!file){status('sendInfo','Your audio will appear after you choose a file.');modeHelp('Original file or photo preview','Use Receive in this app to restore files.');return}
+  const type=document.querySelector('input[name=format]:checked').value;
+  const preview=type==='thumb'&&photoBytes;
+  $('mini').hidden=!preview;$('pic').hidden=!!preview||!file.hasPic;
+  data=preview?photoBytes.bytes:file.bytes;kind=preview?4:2;name=preview?photoBytes.name:file.name;
+  style=preview?'photo':type==='fast'?'fast':'air';
+ }
+ let info;
+ if(style==='legacy'){
+   modeHelp('Works with the Java receiver','On the laptop, click Start listening. Then play the sound here at 1× speed.');
+   info='Start at low volume. The sound carries your exact text, including spaces and capital letters.';
+ }else if(style==='photo'){
+   modeHelp('Photo by sound','Open Receive on the other device and tap Listen before pressing Play sound. Wait for the entire clip.');
+   info='Use the updated receiver. Try Receive and Test last WAV here first. Save WAV keeps this compressed copy.';
+ }else if(style==='fast'){
+   modeHelp('Original WAV required','Save the WAV and send it as a document. Open it in Receive to recover the full '+(kind===1?'text.':'file.'));
+   info='Playback is a preview. The microphone cannot recover this format. Java shows a label only.';
+ }else{
+   modeHelp('EchoDrop Studio receiver','Press Listen in Receive on another device, then play the entire sound. Or send the saved WAV.');
+   info='Use Studio to recover the content. The older Java app reads only a label.';
+ }
+ try{
+   pcm=Echo.build(data,kind,name,style);sound=Echo.wav(pcm);audioUrl=URL.createObjectURL(sound);player.src=audioUrl;
+   duration=pcm.length/Echo.RATE;$('length').textContent=time(duration);
+   downloadName=kind===1?'EchoDrop-message.wav':kind===4?'EchoDrop-photo.wav':'EchoDrop-file.wav';
+   $('play').disabled=$('save').disabled=$('use').disabled=false;$('save').title='Save '+size(sound.size);
+   if(kind===4)$('photoMeta').textContent=photoBytes.w+' × '+photoBytes.h+' px · '+Math.ceil(duration)+' seconds · Error correction on';
+   if(style==='fast'&&file&&source==='file'&&file.isPicture&&!photoBytes)info='A sound preview could not be made. Choose a JPG, PNG or WebP for speaker transfer. This mode requires the original WAV.';
+   status('sendInfo',info);graph();
+ }catch(e){status('sendInfo',e.message,true)}
+}
+$('play').onclick=async()=>{if(!player.paused){player.pause();return}try{if(player.ended)player.currentTime=0;await player.play()}catch(e){if(e.name!=='AbortError')status('sendInfo','Playback unavailable here. Save the WAV and open it in an audio player.',true)}};
+$('save').onclick=()=>{if(sound)download(sound,downloadName)};
+$('message').oninput=()=>{clearTimeout(timer);clearTrack();timer=setTimeout(update,110)};
+$('clear').onclick=()=>{$('message').value='';update();$('message').focus()};
+all('.examples button').forEach(b=>b.onclick=()=>{$('message').value=b.textContent;update()});
+function setSource(which){
+ source=which;select($('textMode'),which==='text');select($('fileMode'),which==='file');
+ $('typing').hidden=which!=='text';$('upload').hidden=which==='text';update();
+}
+$('textMode').onclick=()=>setSource('text');$('fileMode').onclick=()=>setSource('file');
+all('input[name=format]').forEach(b=>b.onchange=update);
+function drop(id,input,handler){
+ const area=$(id),picker=$(input);area.onclick=()=>picker.click();picker.onchange=()=>{if(picker.files[0])handler(picker.files[0]);picker.value=''};
+ area.ondragover=e=>{e.preventDefault();area.classList.add('hover')};area.ondragleave=()=>area.classList.remove('hover');
+ area.ondrop=e=>{e.preventDefault();area.classList.remove('hover');if(e.dataTransfer.files[0])handler(e.dataTransfer.files[0])};
+}
+function isPhoto(name){return /\.(jpeg|jpg|png|webp|gif|avif|bmp)$/i.test(name)}
+function pixelView(bytes,c){
+ const g=c.getContext('2d'),img=g.createImageData(20,20);
+ bytes.forEach((v,i)=>{img.data.set([Math.round((v>>5)*255/7),Math.round(((v>>2)&7)*255/7),(v&3)*85,255],i*4)});
+ g.putImageData(img,0,0);
+}
+// Encode a small aspect-preserving image. The thumbnail is the actual outgoing picture.
+async function photoForSound(img){
+ const c=document.createElement('canvas');
+ const longest=Math.max(img.naturalWidth,img.naturalHeight);
+ for(const [edge,q] of [[96,.63],[96,.33],[80,.44],[80,.25],[64,.40],[64,.22],[52,.30],[48,.16],[40,.22],[32,.18],[24,.15],[16,.1]]){
+  const scale=Math.min(1,edge/longest);
+  c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const g=c.getContext('2d');g.fillStyle='#10151d';g.fillRect(0,0,c.width,c.height);
+  g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);
+  let blob=await new Promise(resolve=>c.toBlob(resolve,'image/webp',q));
+  if(!blob||blob.type!=='image/webp')blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',q));
+  if(!blob||blob.size>(edge>=40?720:1050))continue;
+  const mini=$('mini'),decoded=new Image(),url=URL.createObjectURL(blob);
+  try{
+    decoded.src=url;await decoded.decode();
+    const bytes=new Uint8Array(await blob.arrayBuffer());
+    return {bytes,name:blob.type==='image/webp'?'photo.webp':'photo.jpg',w:c.width,h:c.height,decoded};
+  }finally{URL.revokeObjectURL(url)}
+ }
+ return null;
+}
+async function chooseFile(f){
+ const t=++task;clearTrack();file=photoBytes=null;
+ if(imgUrl){URL.revokeObjectURL(imgUrl);imgUrl=''}
+ $('picked').hidden=true;$('choose').hidden=false;$('full').checked=true;
+ if(!f.size||f.size>Echo.LIMIT){status('sendInfo','Choose a nonempty file of 16 MiB or less.',true);return}
+ status('sendInfo','Reading your file locally…');
+ try{
+  const bytes=new Uint8Array(await f.arrayBuffer());if(t!==task)return;
+  const name=Echo.safeName(f.name);
+  const isPicture=isPhoto(name)||/^image\/(png|jpeg|webp|gif|bmp|avif|heic|heif)$/i.test(f.type);
+  let hasPic=false;
+  if(isPicture){
+   try{
+    const img=new Image();imgUrl=URL.createObjectURL(f);img.src=imgUrl;await img.decode();if(t!==task)return;
+    $('pic').src=imgUrl;hasPic=true;
+    const prepared=await photoForSound(img);if(t!==task)return;
+    if(prepared){
+      const c=$('mini');c.width=prepared.w;c.height=prepared.h;
+      c.getContext('2d').drawImage(prepared.decoded,0,0);delete prepared.decoded;
+      photoBytes=prepared;
+    }
+   }catch{if(t!==task)return;photoBytes=null}
+  }
+  if(t!==task)return;
+  file={name,bytes,hasPic,isPicture};$('picked').hidden=false;$('choose').hidden=true;$('sourceName').textContent=name;$('sourceSize').textContent=size(f.size);
+  $('thumbOption').hidden=!photoBytes;$('airOption').hidden=!!photoBytes||bytes.length>Echo.AIR;
+  if(photoBytes)$('thumb').checked=true;
+  if(source==='file')update();
+ }catch{status('sendInfo','Could not open that file. Try a different local file.',true)}
+}
+drop('choose','file',chooseFile);$('change').onclick=()=>$('file').click();
+function resetResult(){
+ currentResult=null;$('empty').hidden=false;$('result').hidden=true;$('resImg').hidden=$('resText').hidden=$('copy').hidden=true;
+ $('resText').textContent='';$('resImg').onload=$('resImg').onerror=null;$('resImg').removeAttribute('src');
+ if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=''}
+}
+function imageType(name){
+ const ext=name.split('.').pop().toLowerCase();
+ return ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',avif:'image/avif',gif:'image/gif',bmp:'image/bmp'})[ext]||'application/octet-stream';
+}
+function resultCard(r){
+ resetResult();currentResult=r;$('empty').hidden=true;$('result').hidden=false;
+ $('resName').textContent=r.type===1?'Text message':r.type===4?'Photo received':r.type===3?'20 × 20 photo preview':r.name;
+ $('resSize').textContent=r.type===3?'Reduced colour preview':size(r.data.length)+' recovered';
+ label('recover','down',r.type===1?'Save text':r.type===3?'Save PNG':r.type===4?'Save photo':'Save file');
+ if(r.type===1){
+   $('resText').hidden=$('copy').hidden=false;$('resText').textContent=r.text;
+ }else if(r.type===3){
+   const c=document.createElement('canvas');c.width=c.height=20;pixelView(r.data,c);r.image=c;
+   $('resImg').className='preview tiny';$('resImg').src=c.toDataURL('image/png');$('resImg').hidden=false;
+ }else if(isPhoto(r.name)){
+   resultUrl=URL.createObjectURL(new Blob([r.data],{type:imageType(r.name)}));
+   const img=$('resImg');img.className=r.type===4?'preview soundPhoto':'preview';
+   img.onerror=()=>{img.hidden=true;if(currentResult===r)status('recInfo','Data verified. Preview unavailable here. Choose Save photo or Save file to view it.',true)};
+   img.onload=()=>{if(currentResult===r)$('resSize').textContent=img.naturalWidth+' × '+img.naturalHeight+' px · '+size(r.data.length)+' · '+(r.type===4?'Compressed copy':'Original file')};
+   img.src=resultUrl;img.hidden=false;
+ }
+ status('recInfo',r.type===1?'Text recovered. Message checks passed.':r.type===4?'Photo verified.'+(r.repaired?' Restored '+r.repaired+' missing packet'+(r.repaired===1?'':'s')+'.':''):r.type===3?'Tiny photo recovered. The original image stays on the sending device.':'File recovered. Size and checksum verified. Only open files from a trusted sender.');
+}
+$('recover').onclick=()=>{
+ const r=currentResult;if(!r)return;
+ if(r.type===3){r.image.toBlob(b=>{if(b)download(b,'preview.png')},'image/png');return}
+ download(new Blob([r.data],{type:r.type===1?'text/plain;charset=utf-8':imageType(r.name)}),r.name)
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(currentResult.text);notify('Copied to clipboard')}catch{const range=document.createRange();range.selectNodeContents($('resText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);notify('Text selected. Use Copy to keep it.')}};
+function busy(flag){$('open').disabled=$('listen').disabled=flag;$('use').disabled=flag||!sound}
+const localContent=location.protocol==='content:';
+const inPreview=window.top!==window.self;
+function micTip(show){
+  $('micHelp').hidden=!show;
+  if(!show)return;
+  $('micHeading').textContent=localContent?'Opened from Android Downloads':inPreview?'Opened in a preview':'Try the HTTPS receiver';
+  $('micDetail').textContent='This view may restrict the microphone. Copy the link below and paste it in a new Chrome tab. You can also use Open audio.';
+}
+function micError(error,step){
+  const name=error?.name||'UnknownError';
+  const blocked=['NotAllowedError','SecurityError','PolicyBlocked'].includes(name);
+  const localFile=location.protocol==='file:'||localContent;
+  const showLink=localFile||inPreview||!window.isSecureContext;
+  let msg;
+  if(name==='PolicyBlocked')msg='This page does not allow microphone access. Try Open audio.';
+  else if(step==='audio')msg='The audio engine could not start. Reopen the page in Chrome, or use Open audio.';
+  else if(blocked&&showLink)msg='Mic access was denied in this view. Try the live receiver in a new browser tab.';
+  else if(blocked)msg='Check Microphone for this site in Chrome’s Site settings. If the site is already allowed, try Open audio.';
+  else if(name==='NotFoundError')msg='No microphone found. Check the phone’s mic switch or disconnect your headset and retry.';
+  else if(name==='NotReadableError'||name==='AbortError')msg='The microphone could not start. End any active call or recording, then tap Listen again.';
+  else if(name==='NoMicAPI')msg='Live audio is unavailable here. Use Open audio or try Chrome.';
+  else msg='Could not start the microphone. Try Open audio.';
+  status('recInfo',msg+'\n'+step+' · '+name,true);
+  micTip(showLink);
+}
+if(localContent||inPreview)micTip(true);
+async function readAudioFile(file){
+  if(!file.size)throw Error('This audio file is empty.');
+  if(file.size>42*1024*1024)throw Error('Choose audio smaller than 42 MiB.');
+  const buf=await file.arrayBuffer();
+
+  // Preserve original PCM exactly, including lossless transfers.
+  const head=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+  if(String.fromCharCode(...head)==='RIFF'){
+    try{return Echo.readWav(buf)}catch{}
+  }
+  if(file.size>20*1024*1024)throw Error('Choose a recording under 20 MiB. Keep the complete tones.');
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline)throw Error('This browser could not open compressed audio. Try another browser or a PCM WAV.');
+  let audio;
+  try{
+    audio=await new Offline(1,1,44100).decodeAudioData(buf);
+  }catch{throw Error('This browser could not read the recording. Try MP3 or WAV, or use the original EchoDrop WAV.')}
+  if(audio.duration>105)throw Error('Choose a recording up to 105 seconds long. Keep the full tones.');
+  const samples=audio.getChannelData(0).slice();
+  if(audio.numberOfChannels>1){
+    const b=audio.getChannelData(1);
+    for(let i=0;i<samples.length;i++)samples[i]=(samples[i]+b[i])/2;
+  }
+  return {samples,rate:audio.sampleRate};
+}
+async function decodeSource(input){
+ if(recorder)return;
+ const t=++recTask;busy(true);resetResult();micTip(false);status('recInfo','Reading the audio on your device…');
+ await new Promise(r=>setTimeout(r,45));
+ try{
+   const pcm=input instanceof Blob?await readAudioFile(input):input;if(t!==recTask)return;
+   status('recInfo','Checking the tones and repairing any missing photo data…');
+   await new Promise(resolve=>setTimeout(resolve,30));if(t!==recTask)return;
+   const res=Echo.decode(pcm.samples,pcm.rate);
+   if(t===recTask){
+     resultCard(res);
+     if(res.type!==1&&window.innerWidth<761)$('result').scrollIntoView({behavior:'smooth',block:'center'});
+   }
+ }catch(e){if(t===recTask)status('recInfo',e.message||'Could not decode this audio.',true)}
+ finally{if(t===recTask)busy(false)}
+}
+drop('open','wav',decodeSource);
+
+$('use').onclick=()=>{if(sound)decodeSource(sound)};
+let recorder=null,micToken=0;
+function releaseMic(rec){
+ clearInterval(rec.interval);if(rec.node){rec.node.onaudioprocess=null;rec.node.disconnect()}
+ if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());
+ if(rec.context)rec.context.close().catch(()=>{});
+}
+function stopMic(run=true){
+ ++micToken;
+ const r=recorder;recorder=null;
+ $('listen').classList.remove('recording');label('listen','mic','Listen');$('meter').hidden=true;busy(false);
+ if(!r)return;
+ releaseMic(r);
+ if(run){
+  const samples=new Float32Array(r.count);let k=0;
+  for(const chunk of r.blocks){samples.set(chunk,k);k+=chunk.length}
+  decodeSource({samples,rate:r.rate});
+ }else status('recInfo','Microphone stopped.');
+}
+async function listen(){
+ if(recorder){stopMic();return}
+ micTip(false);
+ const policy=document.permissionsPolicy||document.featurePolicy;
+ if(policy?.allowsFeature?.('microphone')===false){micError({name:'PolicyBlocked'},'mic');return}
+ if(!navigator.mediaDevices?.getUserMedia){micError({name:'NoMicAPI'},'mic');return}
+ const request=++micToken;
+ resetResult();busy(true);status('recInfo','Allow microphone access for this test.');
+ const rec={count:0,blocks:[],peak:0};let step='audio';
+ try{
+   rec.context=new (window.AudioContext||window.webkitAudioContext)();
+   const resume=rec.context.resume().then(()=>null,e=>e);
+   rec.rate=rec.context.sampleRate;
+   step='mic';
+   try{
+     rec.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   }catch(e){
+     if(e.name!=='OverconstrainedError'||request!==micToken)throw e;
+     rec.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   }
+   if(request!==micToken){releaseMic(rec);return}
+   step='audio';
+   const fail=await Promise.race([resume,new Promise(resolve=>setTimeout(()=>resolve(new DOMException('Audio suspended','TimeoutError')),3500))]);
+   if(fail)throw fail;
+   if(request!==micToken){releaseMic(rec);return}
+   const src=rec.context.createMediaStreamSource(rec.stream),node=rec.context.createScriptProcessor(2048,1,1);
+   rec.node=node;const mute=rec.context.createGain();mute.gain.value=0;
+   node.onaudioprocess=e=>{
+     if(recorder!==rec)return;
+     const chunk=e.inputBuffer.getChannelData(0).slice();
+     rec.blocks.push(chunk);rec.count+=chunk.length;
+     for(const x of chunk)rec.peak=Math.max(rec.peak,Math.abs(x));
+     if(rec.count>=rec.rate*90)stopMic();
+   };
+   src.connect(node);node.connect(mute);mute.connect(rec.context.destination);
+   recorder=rec;$('listen').disabled=false;$('listen').classList.add('recording');label('listen','stop','Stop & decode');
+   $('meter').hidden=false;status('recInfo','Listening. Play the tones on your other device now.');
+   let started=Date.now();
+   rec.interval=setInterval(()=>{
+     $('meter').firstElementChild.style.width=Math.min(100,Math.sqrt(rec.peak)*150)+'%';rec.peak=0;
+     const left=90-Math.floor((Date.now()-started)/1000);
+     if(left<=0){stopMic();return}
+     status('recInfo','Listening · '+left+' s left. Tap Stop & decode after the sound ends.');
+   },150);
+ }catch(e){releaseMic(rec);if(request===micToken){recorder=null;busy(false);micError(e,step)}}
+}
+$('listen').onclick=listen;
+function switchPage(receive){
+ player.pause();if(!receive){stopMic(false);recTask++;busy(false)}
+ select($('sendTab'),!receive);select($('receiveTab'),receive);
+ $('send').hidden=receive;$('receive').hidden=!receive;
+ if(!receive)requestAnimationFrame(graph);
+}
+$('receiveTab').onclick=()=>switchPage(true);$('sendTab').onclick=()=>switchPage(false);
+window.addEventListener('pagehide',()=>{player.pause();stopMic(false)});
+update();
+const view=new URLSearchParams(location.search);
+if(view.get('mode')!=='send')switchPage(true);
+
+})();
+
+</script></body></html>
